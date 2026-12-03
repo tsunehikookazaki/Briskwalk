@@ -1,8 +1,10 @@
 package com.example.briskwalk
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.graphics.PointF
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -36,6 +38,30 @@ class ZoomableImageView @JvmOverloads constructor(
         setOnTouchListener(this)
     }
 
+    override fun setImageDrawable(drawable: Drawable?) {
+        super.setImageDrawable(drawable)
+        resetZoom()
+    }
+
+    override fun setImageResource(resId: Int) {
+        super.setImageResource(resId)
+        resetZoom()
+    }
+
+    override fun setImageBitmap(bm: Bitmap?) {
+        super.setImageBitmap(bm)
+        resetZoom()
+    }
+
+    fun resetZoom() {
+        if (width > 0 && height > 0) {
+            setInitialMatrix()
+            isInitialized = true
+        } else {
+            isInitialized = false
+        }
+    }
+
     // Viewのサイズが確定または変更されたときに呼ばれる (初期化に利用)
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -54,8 +80,14 @@ class ZoomableImageView @JvmOverloads constructor(
         val viewWidth = width.toFloat()
         val viewHeight = height.toFloat()
 
+        if (viewWidth <= 0f || viewHeight <= 0f) return
+
         val drawableWidth = d.intrinsicWidth.toFloat()
         val drawableHeight = d.intrinsicHeight.toFloat()
+
+        if (drawableWidth <= 0f || drawableHeight <= 0f) return
+
+        matrix.reset()
 
         // Fit Center (画像全体が View に収まるようにスケールを計算)
         val scaleX = viewWidth / drawableWidth
@@ -145,7 +177,7 @@ class ZoomableImageView @JvmOverloads constructor(
 
     // 2点間の距離を計算
     private fun spacing(event: MotionEvent): Float {
-        // 2点以上の指があることを前提とする
+        if (event.pointerCount < 2) return 0f
         val x = event.getX(0) - event.getX(1)
         val y = event.getY(0) - event.getY(1)
         return sqrt(x * x + y * y)
@@ -153,6 +185,7 @@ class ZoomableImageView @JvmOverloads constructor(
 
     // 2点間の中間点を計算
     private fun midPoint(point: PointF, event: MotionEvent) {
+        if (event.pointerCount < 2) return
         val x = event.getX(0) + event.getX(1)
         val y = event.getY(0) + event.getY(1)
         point.set(x / 2, y / 2)

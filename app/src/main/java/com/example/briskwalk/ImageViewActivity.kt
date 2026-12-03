@@ -1,12 +1,14 @@
 package com.example.briskwalk
 
-import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.graphics.createBitmap
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -75,7 +77,9 @@ class ImageViewActivity : AppCompatActivity() {
                 val width = (page.width * density * 2).toInt()
                 val height = (page.height * density * 2).toInt()
                 
-                val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                val bitmap = createBitmap(width, height)
+                val canvas = Canvas(bitmap)
+                canvas.drawColor(Color.WHITE)
                 page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                 
                 zoomableImageView.setImageBitmap(bitmap)
