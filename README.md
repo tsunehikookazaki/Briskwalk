@@ -1,0 +1,1 @@
+間歇歩行のアプリです。WorkoutとBeistwalkを合体させたWorkoutBristを使ってください
