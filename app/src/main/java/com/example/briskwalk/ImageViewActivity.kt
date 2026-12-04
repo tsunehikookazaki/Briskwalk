@@ -42,6 +42,7 @@ class ImageViewActivity : AppCompatActivity() {
      * 指定されたリソースがPDFかどうかを判定します。
      */
     private fun isPdfResource(resId: Int): Boolean {
+        if (resId == 0) return false
         return try {
             val resName = resources.getResourceEntryName(resId)
             val resType = resources.getResourceTypeName(resId)
